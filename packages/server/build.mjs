@@ -8,15 +8,16 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/public", { recursive: true });
 
 await build({
-  entryPoints: ["src/index.ts"],
-  outdir: "dist",
-  bundle: true,
-  platform: "node",
-  target: "node22",
-  format: "esm",
+	entryPoints: ["src/index.ts"],
+	outdir: "dist",
+	bundle: true,
+	platform: "node",
+	target: "node22",
+	format: "esm",
 });
 
 cpSync("../client/dist", "dist/public", { recursive: true });
 cpSync(require.resolve("sql.js/dist/sql-wasm.wasm"), "dist/sql-wasm.wasm");
+cpSync("drizzle", "dist/drizzle", { recursive: true });
 
 console.log("Server built to dist/");

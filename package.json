@@ -1,14 +1,16 @@
 {
-  "private": true,
-  "name": "bookstore",
-  "scripts": {
-    "dev": "pnpm -r --parallel run dev",
-    "build": "pnpm --filter @bookstore/client run build && pnpm --filter @bookstore/server run build",
-    "build:server": "pnpm --filter @bookstore/server run build",
-    "start": "pnpm --filter @bookstore/server run start",
-    "typecheck": "pnpm -r run typecheck"
-  },
-  "devDependencies": {
-    "typescript": "^5.9.3"
-  }
+	"private": true,
+	"name": "bookstore",
+	"scripts": {
+		"dev": "pnpm -r --parallel run dev",
+		"build": "pnpm --filter @bookstore/client run build && pnpm --filter @bookstore/server run build",
+		"build:server": "pnpm --filter @bookstore/server run build",
+		"start": "pnpm --filter @bookstore/server run start",
+		"db:generate": "pnpm --filter @bookstore/server run db:generate",
+		"db:migrate": "pnpm --filter @bookstore/server run db:migrate",
+		"typecheck": "pnpm -r run typecheck"
+	},
+	"devDependencies": {
+		"typescript": "^5.9.3"
+	}
 }
