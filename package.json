@@ -5,6 +5,7 @@
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm --filter @bookstore/client run build && pnpm --filter @bookstore/server run build",
     "build:server": "pnpm --filter @bookstore/server run build",
+    "start": "pnpm --filter @bookstore/server run start",
     "typecheck": "pnpm -r run typecheck"
   },
   "devDependencies": {
