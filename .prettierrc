@@ -1,0 +1,8 @@
+{
+	"semi": true,
+	"singleQuote": false,
+	"useTabs": true,
+	"trailingComma": "all",
+	"experimentalTernaries": true,
+	"overrides": []
+}
