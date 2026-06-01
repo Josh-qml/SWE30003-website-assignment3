@@ -1,0 +1,14 @@
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { UserSchema, type User, type ApiResponse } from "@bookstore/shared";
+
+const app = new Hono();
+
+app.use("/api/*", cors());
+
+app.get("/api/health", (c) => c.json({ ok: true }));
+
+const port = Number(process.env.PORT) || 3001;
+console.log(`Server running on http://localhost:${port}`);
+serve({ fetch: app.fetch, port });
