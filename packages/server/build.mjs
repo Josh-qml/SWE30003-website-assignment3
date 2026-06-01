@@ -1,5 +1,8 @@
 import { build } from "esbuild";
 import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/public", { recursive: true });
@@ -11,9 +14,9 @@ await build({
   platform: "node",
   target: "node22",
   format: "esm",
-  packages: "external",
 });
 
 cpSync("../client/dist", "dist/public", { recursive: true });
+cpSync(require.resolve("sql.js/dist/sql-wasm.wasm"), "dist/sql-wasm.wasm");
 
 console.log("Server built to dist/");
