@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "name": "bookstore",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm --filter @bookstore/client run build && pnpm --filter @bookstore/server run build",
+    "build:server": "pnpm --filter @bookstore/server run build",
+    "typecheck": "pnpm -r run typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
