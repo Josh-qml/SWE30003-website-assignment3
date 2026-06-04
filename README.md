@@ -1,7 +1,7 @@
 # Bookstore (Monorepo)
 
 ## Purpose
-This README summarizes the project for reviewers and for feeding to ChatGPT: how the website is built, how to run it, and where to find important code.
+This README summarizes the project for reviewers
 
 ## Repository layout
 - `packages/client` — React + TypeScript frontend built with Vite and TailwindCSS.
