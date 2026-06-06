@@ -15,7 +15,8 @@
     "declarationMap": true,
     "sourceMap": true,
     "paths": {
-      "@bookstore/shared": ["../shared/src/index.ts"]
+      "@bookstore/shared": ["../shared/src/index.ts"],
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src"]
