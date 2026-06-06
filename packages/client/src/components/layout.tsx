@@ -17,6 +17,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link to="/" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Catalog
             </Link>
+            <Link to="/admin" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Admin
+            </Link>
           </nav>
           <Link to="/cart">
             <Button variant="outline" size="sm" className="relative">

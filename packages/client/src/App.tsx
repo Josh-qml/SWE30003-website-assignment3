@@ -8,6 +8,7 @@ import { BookDetailPage } from "@/pages/book-detail";
 import { CartPage } from "@/pages/cart";
 import { CheckoutPage } from "@/pages/checkout";
 import { ReceiptPage } from "@/pages/receipt";
+import { AdminPage } from "@/pages/admin";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,6 +30,7 @@ function App() {
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/receipt" element={<ReceiptPage />} />
+              <Route path="/admin" element={<AdminPage />} />
             </Routes>
           </Layout>
         </CartProvider>
