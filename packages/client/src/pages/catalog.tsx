@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { Link } from "react-router";
 import { BookOpen } from "lucide-react";
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card";
@@ -8,6 +9,10 @@ import { formatPrice } from "@/lib/utils";
 
 export function CatalogPage() {
   const { data: books, isLoading } = useBooks();
+  const genres = useMemo(() => ["All", ...new Set((books ?? []).map((b) => b.genre).sort())], [books]);
+  const [genre, setGenre] = useState("All");
+
+  const filtered = genre === "All" ? (books ?? []) : (books ?? []).filter((b) => b.genre === genre);
 
   if (isLoading) {
     return (
@@ -23,8 +28,23 @@ export function CatalogPage() {
         <h1 className="text-3xl font-bold tracking-tight">Browse Books</h1>
         <p className="text-muted-foreground mt-1">Discover your next great read</p>
       </div>
+      <div className="flex flex-wrap gap-2 mb-6">
+        {genres.map((g) => (
+          <button
+            key={g}
+            onClick={() => setGenre(g)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              genre === g
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+            }`}
+          >
+            {g}
+          </button>
+        ))}
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {(books ?? []).map((book) => (
+        {filtered.map((book) => (
           <Link key={book.id} to={`/books/${book.id}`}>
             <Card className="overflow-hidden flex flex-col cursor-pointer transition-shadow hover:shadow-lg">
               <img
