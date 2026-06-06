@@ -20,7 +20,7 @@ export const users = sqliteTable("users", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  role: text("role").notNull().default("customer"),
+  role: text("role", {enum: ["customer", "admin"]}).notNull().default("customer"),
   address: text("address").default("")
 });
 
@@ -36,7 +36,7 @@ export const orders = sqliteTable("orders", {
   customerId: integer("customer_id").notNull(),
   status: text("status").notNull().default("pending"),
   total: real("total").notNull(),
-  shippingAddress: text("shipping_address").notNull(),
+  address: text("shipping_address").notNull(),
   createdAt: text("created_at").notNull(),
 });
 
@@ -46,15 +46,6 @@ export const orderItems = sqliteTable("order_items", {
   bookId: integer("author").notNull(),
   title: text("price").notNull(),
   author: text("description").notNull(),
-  priceAtPurchase: real("price_at_purchase").notNull(),
+  price: real("price_at_purchase").notNull(),
   quantity: integer("quantity").notNull(),
-});
-
-export const payment = sqliteTable("payment", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  orderId: integer("order_id").notNull(),
-  status: text("status").notNull(),
-  amount: real("amount").notNull(),
-  paidAt: text("paid_at").notNull(),
-  payment_method: text("payment_method").notNull(),
 });
