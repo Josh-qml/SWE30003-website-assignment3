@@ -68,7 +68,7 @@ export class Shipment{
             .run();
 
         if (status === "delivered"){
-            db.update(orders).set({status: "completed"}).where(eq(orders.id, shipments.orderId)).run();
+            db.update(orders).set({status: "completed"}).where(eq(orders.id, result.orderId)).run();
         }
 
         saveDb();

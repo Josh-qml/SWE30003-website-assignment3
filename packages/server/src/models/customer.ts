@@ -1,7 +1,7 @@
 import { db, saveDb } from "../db/index.js";
 import { User, type UserRecord } from "./user.js";
 import { users } from "../db/schema.js"
-import { ShoppingCart } from "./shoppingCart.js";
+import { ShoppingCart } from "./shoppingcart.js";
 import { Order } from "./order.js";
 import { Invoice } from "./invoice.js";
 import { Receipt } from "./receipt.js";
@@ -52,20 +52,28 @@ export class Customer extends User{
         }
     }
 
+    getcart(){
+        return ShoppingCart.getCart(this.id);
+    }
+
     addToCart(bookId: number, quantity = 1){
-        return ShoppingCart.addBook(this.id, bookId, quantity);
+        return ShoppingCart.addToCart(this.id, bookId, quantity);
     }
 
     removeFromCart(bookId: number){
-        return ShoppingCart.removeBook(this.id, bookId)
+        return ShoppingCart.removeFromCart(this.id, bookId)
     }
 
-    updateCarItem(bookId: number, quantity: number){
+    updateCartItem(bookId: number, quantity: number){
         return ShoppingCart.updateQuantity(this.id, bookId, quantity);
     }
 
     clearCart(){
         ShoppingCart.clearCart(this.id);
+    }
+
+    getOrder(){
+        return Order.getCustomerOrders(this.id);
     }
 
     placeOrder(address: string){

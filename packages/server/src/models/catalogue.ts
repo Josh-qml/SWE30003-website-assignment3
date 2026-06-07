@@ -1,6 +1,6 @@
 import { db, saveDb } from "../db/index.js";
 import { books, categories } from "../db/schema.js"
-import { eq } from "drizzle-orm";
+import { eq, or, like } from "drizzle-orm";
 import { Book } from "./book.js";
 
 export interface NewBook{
@@ -16,8 +16,8 @@ export class Catalogue{
 
 
     // List all books by category
-    static filterByCategory(categoryId?: number){
-        let query = db
+    private static withCategory(){
+        return db
             .select({
                 id: books.id,
                 title: books.title,
@@ -29,16 +29,27 @@ export class Catalogue{
             })
             .from(books)
             .leftJoin(categories, eq(books.categoryId, categories.id))
-
-        if (categoryId !== undefined){
-            return query.where(eq(books.categoryId, categoryId));
-        }
-        return query;
     }
 
 
     static listAll(categoryId?: number) {
-        return Catalogue.filterByCategory(categoryId).all().map(row => new Book(row));
+        let results = Catalogue.withCategory().all()
+
+        if (categoryId !== undefined)
+            results = results.filter(b => b.categoryId === categoryId);
+
+        return results.map(row => new Book(row));
+    }
+
+    static search(query: string){
+        if (!query?.trim()) return [];
+
+        const term = `%${query.trim()}%`;
+        return Catalogue.withCategory()
+            .where(or(like(book.title, term), like(books.author, term)))
+            .all()
+            .map(row => new Book(row));
+
     }
 
     static addBook(data: NewBook){

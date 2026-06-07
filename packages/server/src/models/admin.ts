@@ -1,6 +1,6 @@
 import { User } from "./user";
 import { Catalogue, NewBook } from "./catalogue";
-import { Order } from "./order";
+import { Order, OrderStatus } from "./order";
 import { SalesReport } from "./salesReport";
 import { InventoryRecord } from "./inventoryRecord";
 import { Shipment, ShipmentStatus } from "./shipment";
@@ -43,7 +43,7 @@ export class Admin extends User{
         return Order.viewAllOrders().filter((o) => o.status === "paid")
     }
 
-    updateOrderStatus(orderId: number, status: "pending" | "paid" | "cancelled"){
+    updateOrderStatus(orderId: number, status: OrderStatus){
         return Order.updateStatus(orderId, status);
     }
 

@@ -27,6 +27,7 @@ export class InventoryRecord{
                 stock: books.stock,
             })
             .from(books)
+            .leftJoin(categories, eq(books.categoryId, categories.id))
             .all()
             .map(row => new Book(row));
     }

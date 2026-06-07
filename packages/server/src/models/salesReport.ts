@@ -6,7 +6,7 @@ export interface SalesReportRecord{
     from: string;
     to: string;
     totalOrders: number;
-    totalBookSole: number;
+    totalBooksSold: number;
     totalRevenue: number;
     dailySales: DailySale[];
 }
@@ -37,7 +37,7 @@ export class SalesReport{
         return{
             from: from ?? "all time",
             to: to ?? "all time",
-            totalOrder: paidOrders.length,
+            totalOrders: paidOrders.length,
             totalBooksSold,
             totalRevenue: Math.round(totalRevenue * 100) / 100
         }

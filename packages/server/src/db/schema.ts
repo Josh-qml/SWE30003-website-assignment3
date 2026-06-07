@@ -42,8 +42,8 @@ export const orders = sqliteTable("orders", {
 
 export const orderItems = sqliteTable("order_items", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  orderId: integer("orderId").notNull(),
-  bookId: integer("bookId").notNull(),
+  orderId: integer("order_id").notNull(),
+  bookId: integer("book_id").notNull(),
   title: text("title").notNull(),
   author: text("author").notNull(),
   price: real("price_at_purchase").notNull(),

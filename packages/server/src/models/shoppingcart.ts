@@ -1,8 +1,8 @@
 import { eq, and } from "drizzle-orm";
-import { cartItems, books } from "../db/schema";
+import { cartItems, books } from "../db/schema.js";
 import { db, saveDb } from "../db/index.js";
-import { Book } from "./book";
-import { InventoryRecord } from "./inventoryRecord";
+import { Book } from "./book.js";
+import { InventoryRecord } from "./inventoryRecord.js";
 
 
 export interface CartItemRecord{
