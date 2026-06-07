@@ -11,37 +11,39 @@ import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { AddToCartButton } from "@/components/add-to-cart-button";
-import { useBooks } from "@/data/queries";
+import { useBooks, useCategories } from "@/data/queries";
 import { formatPrice } from "@/lib/utils";
 
 const defaultValues = {
-	genre: "All",
+	categoryId: "" as string,
 	search: "",
 };
 
 const catalogSearchSchema = z.object({
-	genre: z.string().default(defaultValues.genre),
+	categoryId: z.string().default(defaultValues.categoryId),
 	search: z.string().default(defaultValues.search),
 });
 
 function CatalogPage() {
 	const { data: books, isLoading } = useBooks();
-	const { genre, search } = Route.useSearch();
+	const { data: categories } = useCategories();
+	const { categoryId, search } = Route.useSearch();
 	const navigate = Route.useNavigate();
-	const genres = useMemo(
-		() => ["All", ...new Set((books ?? []).map((b) => b.genre).sort())],
-		[books],
-	);
 
-	const filtered = (books ?? [])
-		.filter((b) => genre === "All" || b.genre === genre)
-		.filter((b) => {
-			if (!search.trim()) return true;
+	const filtered = useMemo(() => {
+		let result = books ?? [];
+		if (categoryId) {
+			result = result.filter((b) => String(b.categoryId) === categoryId);
+		}
+		if (search.trim()) {
 			const q = search.toLowerCase();
-			return (
-				b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
+			result = result.filter(
+				(b) =>
+					b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q),
 			);
-		});
+		}
+		return result;
+	}, [books, categoryId, search]);
 
 	if (isLoading) {
 		return (
@@ -73,48 +75,54 @@ function CatalogPage() {
 				</div>
 			</div>
 			<div className="flex flex-wrap gap-2 mb-6">
-				{genres.map((g) => (
+				<button
+					onClick={() =>
+						navigate({ search: (prev) => ({ ...prev, categoryId: "" }) })
+					}
+					className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+						!categoryId ?
+							"bg-neutral-900 text-white"
+						:	"bg-neutral-100 text-neutral-900 hover:bg-neutral-200"
+					}`}
+				>
+					All
+				</button>
+				{(categories ?? []).map((c) => (
 					<button
-						key={g}
+						key={c.id}
 						onClick={() =>
-							navigate({ search: (prev) => ({ ...prev, genre: g }) })
+							navigate({ search: (prev) => ({ ...prev, categoryId: String(c.id) }) })
 						}
 						className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-							genre === g ?
+							categoryId === String(c.id) ?
 								"bg-neutral-900 text-white"
 							:	"bg-neutral-100 text-neutral-900 hover:bg-neutral-200"
 						}`}
 					>
-						{g}
+						{c.name}
 					</button>
 				))}
 			</div>
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
 				{filtered.map((book) => (
-					<Link key={book.id} to="/books/$id" params={{ id: book.id }}>
+					<Link key={book.id} to="/books/$id" params={{ id: String(book.id) }}>
 						<Card className="overflow-hidden flex flex-col cursor-pointer transition-shadow hover:shadow-lg">
-							<img
-								src={book.coverImageUrl}
-								alt={book.title}
-								className="h-48 w-full object-cover"
-							/>
 							<CardContent className="flex-1 pt-4">
 								<Badge variant="secondary" className="mb-2">
-									{book.genre}
+									Book
 								</Badge>
 								<CardTitle className="text-base line-clamp-1">
 									{book.title}
 								</CardTitle>
 								<p className="text-sm text-neutral-500 mt-1">{book.author}</p>
 								<p className="text-lg font-semibold mt-2">
-									{formatPrice(book.priceCents)}
+									{formatPrice(book.price)}
 								</p>
 							</CardContent>
 							<CardFooter>
 								<AddToCartButton
 									bookId={book.id}
-									bookTitle={book.title}
-									inStock={book.inStock}
+									stock={book.stock}
 									className="w-full"
 								/>
 							</CardFooter>

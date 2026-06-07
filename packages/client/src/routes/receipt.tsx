@@ -1,18 +1,22 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { CheckCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useReceipt } from "@/data/queries";
+import { useAuth } from "@/context/auth";
 import { formatPrice } from "@/lib/utils";
-import { ReceiptState } from "@/types";
-
-export type { ReceiptState };
 
 function ReceiptPage() {
-	const state = (history.state as { usr?: { receipt?: ReceiptState } } | null)
-		?.usr?.receipt;
+	const { user } = useAuth();
+	const { orderId } = Route.useSearch();
+	const { data: receipt, isLoading, error } = useReceipt(Number(orderId));
 
-	if (!state) {
+	if (!user) {
+		return <Navigate to="/login" />;
+	}
+
+	if (!orderId) {
 		return (
 			<div className="text-center py-20">
 				<h2 className="text-xl font-semibold">No order found</h2>
@@ -26,6 +30,31 @@ function ReceiptPage() {
 		);
 	}
 
+	if (isLoading) {
+		return (
+			<div className="text-center py-20">
+				<p>Loading receipt...</p>
+			</div>
+		);
+	}
+
+	if (error || !receipt || !("data" in receipt)) {
+		return (
+			<div className="text-center py-20">
+				<h2 className="text-xl font-semibold">Could not load receipt</h2>
+				<p className="text-neutral-500 mt-1">{error?.message ?? "Unknown error"}</p>
+				<Link
+					to="/"
+					className="text-sm text-neutral-500 hover:underline mt-2 block"
+				>
+					Back to catalog
+				</Link>
+			</div>
+		);
+	}
+
+	const data = (receipt as { data: { receiptNumber: string; customerName: string; customerEmail: string; items: { title: string; author: string; quantity: number; price: number; lineTotal: number }[]; total: number } }).data;
+
 	return (
 		<div className="max-w-lg mx-auto">
 			<div className="text-center mb-6">
@@ -38,37 +67,26 @@ function ReceiptPage() {
 					<CardTitle className="flex justify-between">
 						<span>Receipt</span>
 						<span className="text-sm font-normal text-neutral-500">
-							{state.orderId}
+							{data.receiptNumber}
 						</span>
 					</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="space-y-2">
-						{state.items.map((item) => (
-							<div key={item.bookId} className="flex justify-between text-sm">
+						{data.items.map((item, i) => (
+							<div key={i} className="flex justify-between text-sm">
 								<div>
 									<span>{item.title}</span>
 									<span className="text-neutral-500"> x{item.quantity}</span>
 								</div>
-								<span>{formatPrice(item.priceCents * item.quantity)}</span>
+								<span>{formatPrice(item.lineTotal)}</span>
 							</div>
 						))}
 					</div>
 					<Separator />
-					<div className="space-y-1">
-						<div className="flex justify-between text-sm">
-							<span>Subtotal</span>
-							<span>{formatPrice(state.subtotalCents)}</span>
-						</div>
-						<div className="flex justify-between text-sm">
-							<span>Tax</span>
-							<span>{formatPrice(state.taxCents)}</span>
-						</div>
-						<Separator />
-						<div className="flex justify-between font-semibold text-lg">
-							<span>Total</span>
-							<span>{formatPrice(state.totalCents)}</span>
-						</div>
+					<div className="flex justify-between font-semibold text-lg">
+						<span>Total</span>
+						<span>{formatPrice(data.total)}</span>
 					</div>
 					<Link to="/">
 						<Button className="w-full mt-4">Continue Shopping</Button>
@@ -80,5 +98,8 @@ function ReceiptPage() {
 }
 
 export const Route = createFileRoute("/receipt")({
+	validateSearch: (search: Record<string, unknown>) => ({
+		orderId: (search.orderId as string) ?? "",
+	}),
 	component: ReceiptPage,
 });

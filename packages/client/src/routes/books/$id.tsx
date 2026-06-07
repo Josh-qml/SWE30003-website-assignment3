@@ -7,7 +7,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { useBook } from "@/data/queries";
@@ -15,7 +14,7 @@ import { formatPrice } from "@/lib/utils";
 
 function BookDetailPage() {
 	const { id } = Route.useParams();
-	const { data: book, isLoading } = useBook(id);
+	const { data: book, isLoading } = useBook(Number(id));
 
 	if (isLoading) {
 		return (
@@ -49,16 +48,8 @@ function BookDetailPage() {
 				Back to catalog
 			</Link>
 			<div className="grid md:grid-cols-2 gap-8">
-				<img
-					src={book.coverImageUrl}
-					alt={book.title}
-					className="w-full max-w-md mx-auto rounded-lg object-cover aspect-2/3"
-				/>
 				<Card>
 					<CardHeader>
-						<Badge variant="secondary" className="w-fit mb-2">
-							{book.genre}
-						</Badge>
 						<CardTitle className="text-2xl">{book.title}</CardTitle>
 						<p className="text-neutral-500">by {book.author}</p>
 					</CardHeader>
@@ -66,21 +57,18 @@ function BookDetailPage() {
 						<p>{book.description}</p>
 						<Separator />
 						<div className="grid grid-cols-2 gap-2 text-sm">
-							<span className="text-neutral-500">ISBN</span>
-							<span>{book.isbn}</span>
 							<span className="text-neutral-500">Availability</span>
 							<span>
-								{book.inStock > 0 ? `${book.inStock} in stock` : "Out of stock"}
+								{book.stock > 0 ? `${book.stock} in stock` : "Out of stock"}
 							</span>
 						</div>
 						<Separator />
-						<p className="text-3xl font-bold">{formatPrice(book.priceCents)}</p>
+						<p className="text-3xl font-bold">{formatPrice(book.price)}</p>
 					</CardContent>
 					<CardFooter>
 						<AddToCartButton
 							bookId={book.id}
-							bookTitle={book.title}
-							inStock={book.inStock}
+							stock={book.stock}
 							size="lg"
 							className="w-full"
 						/>

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import {
 	Card,
@@ -10,28 +10,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/context/cart";
-import { useBooks } from "@/data/queries";
+import { useAuth } from "@/context/auth";
 import { formatPrice } from "@/lib/utils";
 
 function CartPage() {
-	const { items, removeItem, updateQuantity, itemCount } = useCart();
-	const { data: books = [] } = useBooks();
+	const { user } = useAuth();
+	const { items, total, removeItem, updateQuantity, itemCount } = useCart();
 
-	const bookMap = new Map(books.map((b) => [b.id, b]));
-	const cartBooks = items
-		.map((item) => {
-			const book = bookMap.get(item.bookId);
-			return book ? { book, quantity: item.quantity } : null;
-		})
-		.filter(
-			(x): x is { book: (typeof books)[number]; quantity: number } =>
-				x !== null,
-		);
-
-	const subtotalCents = cartBooks.reduce(
-		(sum, { book, quantity }) => sum + book.priceCents * quantity,
-		0,
-	);
+	if (!user) {
+		return <Navigate to="/login" />;
+	}
 
 	if (itemCount === 0) {
 		return (
@@ -53,45 +41,40 @@ function CartPage() {
 			<h1 className="text-3xl font-bold tracking-tight mb-6">Shopping Cart</h1>
 			<div className="grid lg:grid-cols-3 gap-6">
 				<div className="lg:col-span-2 space-y-4">
-					{cartBooks.map(({ book, quantity }) => (
-						<Card key={book.id}>
+					{items.map((item) => (
+						<Card key={item.bookId}>
 							<CardContent className="flex gap-4 p-4">
-								<img
-									src={book.coverImageUrl}
-									alt={book.title}
-									className="w-20 h-28 rounded object-cover shrink-0"
-								/>
 								<div className="flex-1 min-w-0">
 									<Link
 										to="/books/$id"
-										params={{ id: book.id }}
+										params={{ id: String(item.bookId) }}
 										className="font-semibold hover:underline line-clamp-1"
 									>
-										{book.title}
+										{item.title}
 									</Link>
-									<p className="text-sm text-neutral-500">{book.author}</p>
+									<p className="text-sm text-neutral-500">{item.author}</p>
 									<p className="font-semibold mt-1">
-										{formatPrice(book.priceCents)}
+										{formatPrice(item.price)}
 									</p>
 									<div className="flex items-center gap-2 mt-2">
 										<Button
 											variant="outline"
 											size="icon"
 											className="h-7 w-7"
-											onClick={() => updateQuantity(book.id, quantity - 1)}
-											disabled={quantity <= 1}
+											onClick={() => updateQuantity(item.bookId, item.quantity - 1)}
+											disabled={item.quantity <= 1}
 										>
 											<Minus className="h-3 w-3" />
 										</Button>
-										<span className="w-8 text-center text-sm">{quantity}</span>
+										<span className="w-8 text-center text-sm">{item.quantity}</span>
 										<Button
 											variant="outline"
 											size="icon"
 											className="h-7 w-7"
 											onClick={() =>
-												updateQuantity(book.id, quantity + 1, book.inStock)
+												updateQuantity(item.bookId, item.quantity + 1)
 											}
-											disabled={quantity >= book.inStock}
+											disabled={item.quantity >= item.stock}
 										>
 											<Plus className="h-3 w-3" />
 										</Button>
@@ -99,7 +82,7 @@ function CartPage() {
 											variant="ghost"
 											size="icon"
 											className="h-7 w-7 ml-auto text-red-600"
-											onClick={() => removeItem(book.id)}
+											onClick={() => removeItem(item.bookId)}
 										>
 											<Trash2 className="h-3 w-3" />
 										</Button>
@@ -116,7 +99,7 @@ function CartPage() {
 					<CardContent className="space-y-2">
 						<div className="flex justify-between text-sm">
 							<span>Subtotal</span>
-							<span>{formatPrice(subtotalCents)}</span>
+							<span>{formatPrice(total)}</span>
 						</div>
 						<div className="flex justify-between text-sm">
 							<span>Shipping</span>
@@ -125,7 +108,7 @@ function CartPage() {
 						<Separator />
 						<div className="flex justify-between font-semibold">
 							<span>Total</span>
-							<span>{formatPrice(subtotalCents)}</span>
+							<span>{formatPrice(total)}</span>
 						</div>
 					</CardContent>
 					<CardFooter>

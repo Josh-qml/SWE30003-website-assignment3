@@ -1,15 +1,14 @@
 import { z } from "zod";
 
 export const UserSchema = z.object({
-	id: z.string().uuid(),
-	name: z.string().min(1),
+	id: z.number(),
+	name: z.string(),
 	email: z.string().email(),
+	role: z.enum(["customer", "admin"]),
+	address: z.string(),
 });
 
 export type User = z.infer<typeof UserSchema>;
-
-export const CreateUserSchema = UserSchema.omit({ id: true });
-export type CreateUser = z.infer<typeof CreateUserSchema>;
 
 export const ApiResponseSchema = z.discriminatedUnion("success", [
 	z.object({
@@ -27,41 +26,80 @@ export type ApiResponse<T> =
 	| { success: false; error: string };
 
 export const BookSchema = z.object({
-	id: z.string(),
+	id: z.number(),
 	title: z.string(),
 	author: z.string(),
-	description: z.string(),
-	priceCents: z.number().int().positive(),
-	coverImageUrl: z.string().url(),
-	isbn: z.string(),
-	genre: z.string(),
-	inStock: z.number().int().nonnegative(),
+	price: z.number(),
+	description: z.string().nullable(),
+	categoryId: z.number().nullable(),
+	stock: z.number(),
 });
 
 export type Book = z.infer<typeof BookSchema>;
 
+export const CategorySchema = z.object({
+	id: z.number(),
+	name: z.string(),
+});
+
+export type Category = z.infer<typeof CategorySchema>;
+
 export const CartItemSchema = z.object({
-	bookId: z.string(),
-	quantity: z.number().int().positive(),
+	id: z.number(),
+	bookId: z.number(),
+	title: z.string(),
+	author: z.string(),
+	price: z.number(),
+	quantity: z.number(),
+	stock: z.number(),
 });
 
 export type CartItem = z.infer<typeof CartItemSchema>;
 
+export const CartSummarySchema = z.object({
+	items: z.array(CartItemSchema),
+	total: z.number(),
+});
+
+export type CartSummary = z.infer<typeof CartSummarySchema>;
+
+export const OrderItemSchema = z.object({
+	id: z.number(),
+	orderId: z.number(),
+	bookId: z.number(),
+	title: z.string(),
+	author: z.string(),
+	price: z.number(),
+	quantity: z.number(),
+});
+
+export type OrderItem = z.infer<typeof OrderItemSchema>;
+
 export const OrderSchema = z.object({
-	id: z.string(),
-	items: z.array(
-		z.object({
-			bookId: z.string(),
-			title: z.string(),
-			author: z.string(),
-			priceCents: z.number().int().positive(),
-			quantity: z.number().int().positive(),
-		}),
-	),
-	subtotalCents: z.number().int().positive(),
-	taxCents: z.number().int().nonnegative(),
-	totalCents: z.number().int().positive(),
+	id: z.number(),
+	status: z.enum(["pending", "paid", "shipped", "cancelled"]),
+	total: z.number(),
+	address: z.string(),
 	createdAt: z.string(),
+	items: z.array(OrderItemSchema),
 });
 
 export type Order = z.infer<typeof OrderSchema>;
+
+export const ReceiptSchema = z.object({
+	receiptNumber: z.string(),
+	customerName: z.string(),
+	customerEmail: z.string(),
+	items: z.array(
+		z.object({
+			title: z.string(),
+			author: z.string(),
+			quantity: z.number(),
+			price: z.number(),
+			lineTotal: z.number(),
+		}),
+	),
+	total: z.number(),
+});
+
+export type Receipt = z.infer<typeof ReceiptSchema>;

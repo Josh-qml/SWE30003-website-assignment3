@@ -1,9 +1,17 @@
 import { Hono } from "hono";
-import { setCookie, deleteCookie } from "hono/cookie";
+import { setCookie, deleteCookie, getCookie } from "hono/cookie";
 import { Customer } from "../models/customer.js";
 import { User } from "../models/user.js";
 
 const auth = new Hono();
+
+auth.get("/me", (c) => {
+  const userId = Number(getCookie(c, "userId"));
+  if (!userId) return c.json({ success: false, error: "Not authenticated" }, 401);
+  const user = User.findUserById(userId);
+  if (!user) return c.json({ success: false, error: "Not authenticated" }, 401);
+  return c.json({ success: true, data: user });
+});
 
 auth.post("/register", (c) => {
   const body = c.req.json<{ name: string; email: string; password: string; address: string }>();

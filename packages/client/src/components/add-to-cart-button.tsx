@@ -2,33 +2,43 @@ import { useState, useCallback } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/cart";
+import { useAuth } from "@/context/auth";
+import { useNavigate } from "@tanstack/react-router";
 
 interface AddToCartButtonProps {
-	bookId: string;
-	bookTitle: string;
-	inStock: number;
+	bookId: number;
+	stock: number;
 	size?: "default" | "sm" | "lg" | "icon";
 	className?: string;
 }
 
 export function AddToCartButton({
 	bookId,
-	bookTitle,
-	inStock,
+	stock,
 	size = "sm",
 	className,
 }: AddToCartButtonProps) {
 	const { addItem } = useCart();
+	const { user } = useAuth();
+	const navigate = useNavigate();
 	const [added, setAdded] = useState(false);
 
 	const handleClick = useCallback(
-		(e?: React.MouseEvent) => {
+		async (e?: React.MouseEvent) => {
 			e?.preventDefault();
-			addItem(bookId, inStock);
-			setAdded(true);
-			setTimeout(() => setAdded(false), 1500);
+			if (!user) {
+				navigate({ to: "/login" });
+				return;
+			}
+			try {
+				await addItem(bookId);
+				setAdded(true);
+				setTimeout(() => setAdded(false), 1500);
+			} catch {
+				// server handles stock/validation errors
+			}
 		},
-		[addItem, bookId, bookTitle],
+		[addItem, bookId, user, navigate],
 	);
 
 	return (
@@ -36,10 +46,10 @@ export function AddToCartButton({
 			size={size}
 			className={className}
 			onClick={handleClick}
-			disabled={inStock === 0 || added}
+			disabled={stock === 0 || added}
 			variant={added ? "secondary" : "default"}
 		>
-			{inStock === 0 ?
+			{stock === 0 ?
 				"Out of Stock"
 			: added ?
 				<>

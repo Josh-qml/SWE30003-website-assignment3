@@ -44,7 +44,7 @@ export class SalesReport{
 
     }
 
-    private static daily(paidOrders: ReturnType<typeof Order.viewAllOrders>): DailySale[]{
+    static daily(paidOrders: ReturnType<typeof Order.viewAllOrders>): DailySale[]{
         const map: Record<string, DailySale> = {};
 
         for (const order of paidOrders){

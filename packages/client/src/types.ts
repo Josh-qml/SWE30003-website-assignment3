@@ -1,13 +1,13 @@
 export type ReceiptState = {
-	orderId: string;
+	receiptNumber: string;
+	customerName: string;
+	customerEmail: string;
 	items: {
-		bookId: string;
 		title: string;
 		author: string;
-		priceCents: number;
 		quantity: number;
+		price: number;
+		lineTotal: number;
 	}[];
-	subtotalCents: number;
-	taxCents: number;
-	totalCents: number;
+	total: number;
 };
