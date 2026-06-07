@@ -475,7 +475,7 @@ const BOOKS: {
 
 const ADMIN_USER = {
 	name: "Admin",
-	email: "admin@bookstore.com",
+	email: "admin@favouritebooks.com",
 	passwordHash: "admin123",
 	role: "admin" as const,
 	address: "1 Havelock St, Maryborough VIC 3465",

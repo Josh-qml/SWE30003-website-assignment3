@@ -13,7 +13,7 @@ export function Layout() {
 			<header className="border-b">
 				<div className="container mx-auto flex h-14 items-center px-4">
 					<Link to="/" className="font-bold text-lg mr-8">
-						Bookstore
+						Favourite Books
 					</Link>
 					<nav className="flex items-center gap-6 flex-1">
 						<Link
@@ -68,7 +68,7 @@ export function Layout() {
 			</main>
 			<footer className="border-t py-6">
 				<div className="container mx-auto px-4 text-center text-sm text-neutral-500">
-					Bookstore &copy; {new Date().getFullYear()}
+					Favourite Books &copy; {new Date().getFullYear()}
 				</div>
 			</footer>
 		</div>
