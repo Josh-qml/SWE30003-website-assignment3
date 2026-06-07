@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { createFileRoute, useNavigate, Navigate } from "@tanstack/react-router";
-import { BookOpen } from "lucide-react";
+import { BookOpen, CreditCard, MapPin } from "lucide-react";
 import {
 	Card,
 	CardContent,
@@ -21,7 +20,6 @@ function CheckoutPage() {
 	const { items, total, itemCount, clear } = useCart();
 	const submitOrderMutation = useSubmitOrder();
 	const navigate = useNavigate();
-	const [address, setAddress] = useState("");
 
 	if (!user) {
 		return <Navigate to="/login" />;
@@ -40,9 +38,7 @@ function CheckoutPage() {
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
-		if (!address.trim()) return;
-
-		const result = await submitOrderMutation.mutateAsync(address.trim());
+		const result = await submitOrderMutation.mutateAsync(user!.address || "No address provided");
 		clear();
 		navigate({
 			to: "/receipt",
@@ -54,10 +50,26 @@ function CheckoutPage() {
 		<div>
 			<h1 className="text-3xl font-bold tracking-tight mb-6">Checkout</h1>
 			<div className="grid lg:grid-cols-3 gap-6">
-				<div className="lg:col-span-2">
+				<div className="lg:col-span-2 space-y-6">
 					<Card>
 						<CardHeader>
-							<CardTitle>Shipping Address</CardTitle>
+							<CardTitle className="flex items-center gap-2">
+								<MapPin className="h-5 w-5" />
+								Shipping Address
+							</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<p className="text-sm text-neutral-500">Delivering to</p>
+							<p className="font-medium mt-1">{user.name}</p>
+							<p className="text-neutral-700">{user.address || "No address on file"}</p>
+						</CardContent>
+					</Card>
+					<Card>
+						<CardHeader>
+							<CardTitle className="flex items-center gap-2">
+								<CreditCard className="h-5 w-5" />
+								Payment Details
+							</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<form
@@ -66,58 +78,90 @@ function CheckoutPage() {
 								className="space-y-4"
 							>
 								<div className="space-y-2">
-									<label htmlFor="address" className="text-sm font-medium">
-										Delivery Address
+									<label htmlFor="cardName" className="text-sm font-medium">
+										Name on card
 									</label>
 									<Input
-										id="address"
-										value={address}
-										onChange={(e) => setAddress(e.target.value)}
-										placeholder="123 Main St, City, State"
+										id="cardName"
+										defaultValue={user.name}
 										required
 									/>
+								</div>
+								<div className="space-y-2">
+									<label htmlFor="cardNumber" className="text-sm font-medium">
+										Card number
+									</label>
+									<Input
+										id="cardNumber"
+										placeholder="1234 5678 9012 3456"
+										required
+									/>
+								</div>
+								<div className="grid grid-cols-2 gap-4">
+									<div className="space-y-2">
+										<label htmlFor="expiry" className="text-sm font-medium">
+											Expiry
+										</label>
+										<Input
+											id="expiry"
+											placeholder="MM/YY"
+											required
+										/>
+									</div>
+									<div className="space-y-2">
+										<label htmlFor="cvc" className="text-sm font-medium">
+											CVC
+										</label>
+										<Input
+											id="cvc"
+											placeholder="123"
+											required
+										/>
+									</div>
 								</div>
 							</form>
 						</CardContent>
 					</Card>
 				</div>
-				<Card className="h-fit">
-					<CardHeader>
-						<CardTitle>Order Summary</CardTitle>
-					</CardHeader>
-					<CardContent className="space-y-3">
-						{items.map((item) => (
-							<div key={item.bookId} className="flex justify-between text-sm">
-								<span className="line-clamp-1 flex-1 mr-2">
-									{item.title} x{item.quantity}
-								</span>
-								<span className="shrink-0">
-									{formatPrice(item.price * item.quantity)}
-								</span>
+				<div>
+					<Card className="h-fit">
+						<CardHeader>
+							<CardTitle>Order Summary</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-3">
+							{items.map((item) => (
+								<div key={item.bookId} className="flex justify-between text-sm">
+									<span className="line-clamp-1 flex-1 mr-2">
+										{item.title} x{item.quantity}
+									</span>
+									<span className="shrink-0">
+										{formatPrice(item.price * item.quantity)}
+									</span>
+								</div>
+							))}
+							<Separator />
+							<div className="flex justify-between font-semibold">
+								<span>Total</span>
+								<span>{formatPrice(total)}</span>
 							</div>
-						))}
-						<Separator />
-						<div className="flex justify-between font-semibold">
-							<span>Total</span>
-							<span>{formatPrice(total)}</span>
-						</div>
-					</CardContent>
-					<CardFooter>
-						<Button
-							type="submit"
-							form="checkout-form"
-							className="w-full"
-							size="lg"
-							disabled={submitOrderMutation.isPending}
-						>
-							{submitOrderMutation.isPending ?
-								<>
-									<BookOpen className="h-4 w-4 animate-spin" /> Processing...
-								</>
-							:	"Place Order"}
-						</Button>
-					</CardFooter>
-				</Card>
+						</CardContent>
+						<CardFooter>
+							<Button
+								type="submit"
+								form="checkout-form"
+								className="w-full"
+								size="lg"
+								disabled={submitOrderMutation.isPending}
+							>
+								{submitOrderMutation.isPending ?
+									<>
+										<BookOpen className="h-4 w-4 animate-spin" /> Processing...
+									</>
+								:	"Place Order"}
+							</Button>
+						</CardFooter>
+					</Card>
+				</div>
 			</div>
 		</div>
 	);

@@ -31,18 +31,20 @@ export function Layout() {
 							</Link>
 						))}
 					</nav>
-					<div className="flex items-center gap-3">
-						<Link to={user ? "/cart" : "/login"}>
-							<Button variant="outline" size="sm" className="relative">
-							<ShoppingCart className="h-4 w-4" />
-							{user ? "Cart" : "Log in"}
-								{user && itemCount > 0 && (
-									<span className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-neutral-900 text-white text-xs flex items-center justify-center">
-										{itemCount}
-									</span>
-								)}
-							</Button>
-						</Link>
+				<div className="flex items-center gap-3">
+						{user && (
+							<Link to="/cart">
+								<Button variant="outline" size="sm" className="relative">
+									<ShoppingCart className="h-4 w-4" />
+									Cart
+									{itemCount > 0 && (
+										<span className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-neutral-900 text-white text-xs flex items-center justify-center">
+											{itemCount}
+										</span>
+									)}
+								</Button>
+							</Link>
+						)}
 						{user ? (
 							<div className="flex items-center gap-2">
 								<span className="text-sm text-neutral-500">{user.name}</span>
