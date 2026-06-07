@@ -46,7 +46,7 @@ export class Catalogue{
 
         const term = `%${query.trim()}%`;
         return Catalogue.withCategory()
-            .where(or(like(book.title, term), like(books.author, term)))
+            .where(or(like(books.title, term), like(books.author, term)))
             .all()
             .map(row => new Book(row));
 
@@ -102,9 +102,12 @@ export class Catalogue{
 
 
     static addCategory(newCat: string){
-        db.insert(categories).values({name: newCat.trim()}).returning().get();
+        if (!newCat?.trim())
+            return {success: false, error: "Category name required"};
+
+        const row = db.insert(categories).values({name: newCat.trim()}).returning().get();
         saveDb();
-        return
+        return{success: true, data: row};
     }
 
     static listCategories(){

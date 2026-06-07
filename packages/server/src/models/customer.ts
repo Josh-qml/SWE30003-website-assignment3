@@ -3,7 +3,6 @@ import { User, type UserRecord } from "./user.js";
 import { users } from "../db/schema.js"
 import { ShoppingCart } from "./shoppingcart.js";
 import { Order } from "./order.js";
-import { Invoice } from "./invoice.js";
 import { Receipt } from "./receipt.js";
 
 
@@ -78,10 +77,6 @@ export class Customer extends User{
 
     placeOrder(address: string){
         return Order.createOrder(this.id, address)
-    }
-
-    getInvoice(orderId: number){
-        return Invoice.generate(orderId, this.id);
     }
 
     getReceipt(orderId: number){

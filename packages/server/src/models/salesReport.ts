@@ -19,7 +19,7 @@ interface DailySale{
 
 export class SalesReport{
     static generate(from?: string, to?: string){
-        let paidOrders = Order.viewAllOrders().filter(o => o.status === "paid");
+        let paidOrders = Order.viewAllOrders().filter(o => o.status === "paid" || o.status === "shipped");
 
         if (from){
             paidOrders = paidOrders.filter(o => o.createdAt >= from);
