@@ -16,7 +16,7 @@ async function rawRequest<T>(path: string, opts?: RequestInit): Promise<T> {
 	const res = await fetch(`${API_BASE}${path}`, {
 		...opts,
 		headers: {
-			"Content-Type": "application/json",
+			...(opts?.body ? { "Content-Type": "application/json" } : {}),
 			...opts?.headers,
 		},
 	});
@@ -31,12 +31,16 @@ async function apiRequest<T>(path: string, opts?: RequestInit): Promise<T> {
 	const res = await fetch(`${API_BASE}${path}`, {
 		...opts,
 		headers: {
-			"Content-Type": "application/json",
+			...(opts?.body ? { "Content-Type": "application/json" } : {}),
 			...opts?.headers,
 		},
 	});
+	if (!res.ok) {
+		const body = await res.json().catch(() => ({}));
+		throw new Error(body.error ?? `Request failed: ${res.status}`);
+	}
 	const body = await res.json();
-	if (!res.ok || body.success === false) {
+	if (body.success === false) {
 		throw new Error(body.error ?? `Request failed: ${res.status}`);
 	}
 	return body.data ?? body;

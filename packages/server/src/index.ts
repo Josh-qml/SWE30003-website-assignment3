@@ -23,6 +23,11 @@ async function main() {
 
 	const app = new Hono();
 
+	app.onError((err, c) => {
+		console.error(err);
+		return c.json({ success: false, error: "Internal server error" }, 500);
+	});
+
 	app.use("/api/*", cors());
 
 	app.get("/api/health", (c) => c.json({ ok: true }));
