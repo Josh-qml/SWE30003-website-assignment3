@@ -49,12 +49,12 @@ function BookDetailPage() {
 				Back to catalog
 			</Link>
 			<div className="grid md:grid-cols-2 gap-8">
-			<BookCover
-				isbn={book.isbn}
-				alt={book.title}
-				size="L"
-				className="w-full max-w-md mx-auto rounded-lg aspect-2/3"
-			/>
+				<BookCover
+					isbn={book.isbn}
+					alt={book.title}
+					size="L"
+					className="w-full max-w-md mx-auto rounded-lg aspect-2/3"
+				/>
 				<Card>
 					<CardHeader>
 						<CardTitle className="text-2xl">{book.title}</CardTitle>

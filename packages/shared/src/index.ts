@@ -105,3 +105,42 @@ export const ReceiptSchema = z.object({
 });
 
 export type Receipt = z.infer<typeof ReceiptSchema>;
+
+export const SalesReportSchema = z.object({
+	from: z.string(),
+	to: z.string(),
+	totalOrders: z.number(),
+	totalBooksSold: z.number(),
+	totalRevenue: z.number(),
+});
+
+export type SalesReport = z.infer<typeof SalesReportSchema>;
+
+export const DailySaleSchema = z.object({
+	date: z.string(),
+	orders: z.number(),
+	revenue: z.number(),
+});
+
+export type DailySale = z.infer<typeof DailySaleSchema>;
+
+export const InventoryItemSchema = z.object({
+	id: z.number(),
+	title: z.string(),
+	author: z.string(),
+	price: z.number(),
+	description: z.string().nullable(),
+	categoryId: z.number().nullable(),
+	isbn: z.string().nullable(),
+	stock: z.number(),
+});
+
+export type InventoryItem = z.infer<typeof InventoryItemSchema>;
+
+export const ShipmentSchema = z.object({
+	id: z.number(),
+	orderId: z.number(),
+	status: z.enum(["processing", "dispatched", "delivered", "failed"]),
+});
+
+export type Shipment = z.infer<typeof ShipmentSchema>;

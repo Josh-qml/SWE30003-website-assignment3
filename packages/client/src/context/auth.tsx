@@ -1,4 +1,11 @@
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
+import {
+	createContext,
+	useContext,
+	useState,
+	useCallback,
+	useEffect,
+	type ReactNode,
+} from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/data/api";
 
@@ -15,7 +22,12 @@ interface AuthContextValue {
 	isLoading: boolean;
 	isCheckingSession: boolean;
 	login: (email: string, password: string) => Promise<void>;
-	register: (name: string, email: string, password: string, address: string) => Promise<void>;
+	register: (
+		name: string,
+		email: string,
+		password: string,
+		address: string,
+	) => Promise<void>;
 	logout: () => Promise<void>;
 }
 
@@ -27,7 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const queryClient = useQueryClient();
 
 	useEffect(() => {
-		api.auth.me()
+		api.auth
+			.me()
 			.then((data) => setUser(data as AuthUser))
 			.catch(() => setUser(null))
 			.finally(() => setIsCheckingSession(false));
@@ -43,8 +56,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	});
 
 	const registerMutation = useMutation({
-		mutationFn: ({ name, email, password, address }: { name: string; email: string; password: string; address: string }) =>
-			api.auth.register(name, email, password, address),
+		mutationFn: ({
+			name,
+			email,
+			password,
+			address,
+		}: {
+			name: string;
+			email: string;
+			password: string;
+			address: string;
+		}) => api.auth.register(name, email, password, address),
 		onSuccess: (data) => {
 			setUser(data as AuthUser);
 			queryClient.invalidateQueries({ queryKey: ["cart"] });
@@ -60,7 +82,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	});
 
 	const login = useCallback(
-		async (email: string, password: string) => { await loginMutation.mutateAsync({ email, password }); },
+		async (email: string, password: string) => {
+			await loginMutation.mutateAsync({ email, password });
+		},
 		[loginMutation],
 	);
 
@@ -71,15 +95,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		[registerMutation],
 	);
 
-	const logout = useCallback(
-		async () => { await logoutMutation.mutateAsync(); },
-		[logoutMutation],
-	);
+	const logout = useCallback(async () => {
+		await logoutMutation.mutateAsync();
+	}, [logoutMutation]);
 
-	const isLoading = loginMutation.isPending || registerMutation.isPending || logoutMutation.isPending;
+	const isLoading =
+		loginMutation.isPending ||
+		registerMutation.isPending ||
+		logoutMutation.isPending;
 
 	return (
-		<AuthContext.Provider value={{ user, isLoading, isCheckingSession, login, register, logout }}>
+		<AuthContext.Provider
+			value={{ user, isLoading, isCheckingSession, login, register, logout }}
+		>
 			{children}
 		</AuthContext.Provider>
 	);

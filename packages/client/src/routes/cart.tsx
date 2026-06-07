@@ -68,12 +68,16 @@ function CartPage() {
 											variant="outline"
 											size="icon"
 											className="h-7 w-7"
-											onClick={() => updateQuantity(item.bookId, item.quantity - 1)}
+											onClick={() =>
+												updateQuantity(item.bookId, item.quantity - 1)
+											}
 											disabled={item.quantity <= 1}
 										>
 											<Minus className="h-3 w-3" />
 										</Button>
-										<span className="w-8 text-center text-sm">{item.quantity}</span>
+										<span className="w-8 text-center text-sm">
+											{item.quantity}
+										</span>
 										<Button
 											variant="outline"
 											size="icon"

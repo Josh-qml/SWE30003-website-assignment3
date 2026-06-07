@@ -1,86 +1,93 @@
 import { db, saveDb } from "../db/index.js";
 import { User, type UserRecord } from "./user.js";
-import { users } from "../db/schema.js"
+import { users } from "../db/schema.js";
 import { ShoppingCart } from "./shoppingcart.js";
 import { Order } from "./order.js";
 import { Receipt } from "./receipt.js";
 
+export class Customer extends User {
+	getRole(): "customer" {
+		return "customer";
+	}
 
+	static register(
+		name: string,
+		email: string,
+		password: string,
+		address: string,
+	): { success: true; record: UserRecord } | { success: false; error: string } {
+		if (!name.trim()) return { success: false, error: "Name field is empty." };
+		if (!email.trim() || !email.includes("@") || !email.includes("."))
+			return { success: false, error: "Invalid email address." };
+		if (!password.trim() || password.trim().length < 8)
+			return {
+				success: false,
+				error: "Password must be at least 8 characters long.",
+			};
 
-export class Customer extends User{
+		const normEmail = email.trim().toLowerCase();
 
-    getRole(): "customer" {
-        return "customer";
-    }
+		if (User.emailExists(normEmail))
+			return {
+				success: false,
+				error: "An account with this email address already exists.",
+			};
 
-    static register(
-        name: string, 
-        email: string,
-        password: string,
-        address: string
-    ): {success: true; record: UserRecord} | {success: false; error: string} {
-        if (!name.trim())
-            return {success: false, error: "Name field is empty."}
-        if (!email.trim() || !email.includes("@") || !email.includes("."))
-            return {success: false, error: "Invalid email address."}
-        if (!password.trim() || password.trim().length < 8)
-            return {success: false, error: "Password must be at least 8 characters long."}
+		const newUser = db
+			.insert(users)
+			.values({
+				name: name.trim(),
+				email: normEmail,
+				passwordHash: password.trim(),
+				address: address.trim(),
+				role: "customer",
+			})
+			.returning()
+			.get();
 
-        const normEmail = email.trim().toLowerCase();
-        
-        if (User.emailExists(normEmail))
-            return {success: false, error: "An account with this email address already exists."}
+		saveDb();
 
-        const newUser = db
-            .insert(users)
-            .values({name: name.trim(), email: normEmail, passwordHash: password.trim(), address: address.trim(), role: "customer"})
-            .returning()
-            .get();
+		return {
+			success: true,
+			record: {
+				id: newUser.id,
+				name: newUser.name,
+				email: newUser.email,
+				address: newUser.address ?? "",
+				role: newUser.role,
+			},
+		};
+	}
 
-        saveDb();
+	getcart() {
+		return ShoppingCart.getCart(this.id);
+	}
 
-        return{
-            success: true,
-            record:{
-                id: newUser.id,
-                name: newUser.name,
-                email: newUser.email,
-                address: newUser.address ?? "",
-                role: newUser.role
-            }
-        }
-    }
+	addToCart(bookId: number, quantity = 1) {
+		return ShoppingCart.addToCart(this.id, bookId, quantity);
+	}
 
-    getcart(){
-        return ShoppingCart.getCart(this.id);
-    }
+	removeFromCart(bookId: number) {
+		return ShoppingCart.removeFromCart(this.id, bookId);
+	}
 
-    addToCart(bookId: number, quantity = 1){
-        return ShoppingCart.addToCart(this.id, bookId, quantity);
-    }
+	updateCartItem(bookId: number, quantity: number) {
+		return ShoppingCart.updateQuantity(this.id, bookId, quantity);
+	}
 
-    removeFromCart(bookId: number){
-        return ShoppingCart.removeFromCart(this.id, bookId)
-    }
+	clearCart() {
+		ShoppingCart.clearCart(this.id);
+	}
 
-    updateCartItem(bookId: number, quantity: number){
-        return ShoppingCart.updateQuantity(this.id, bookId, quantity);
-    }
+	getOrder() {
+		return Order.getCustomerOrders(this.id);
+	}
 
-    clearCart(){
-        ShoppingCart.clearCart(this.id);
-    }
+	placeOrder(address: string) {
+		return Order.createOrder(this.id, address);
+	}
 
-    getOrder(){
-        return Order.getCustomerOrders(this.id);
-    }
-
-    placeOrder(address: string){
-        return Order.createOrder(this.id, address)
-    }
-
-    getReceipt(orderId: number){
-        return Receipt.generate(orderId, this.id);
-    }
+	getReceipt(orderId: number) {
+		return Receipt.generate(orderId, this.id);
+	}
 }
-

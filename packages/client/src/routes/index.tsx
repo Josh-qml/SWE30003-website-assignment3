@@ -40,7 +40,8 @@ function CatalogPage() {
 			const q = search.toLowerCase();
 			result = result.filter(
 				(b) =>
-					b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q),
+					b.title.toLowerCase().includes(q) ||
+					b.author.toLowerCase().includes(q),
 			);
 		}
 		return result;
@@ -92,7 +93,9 @@ function CatalogPage() {
 					<button
 						key={c.id}
 						onClick={() =>
-							navigate({ search: (prev) => ({ ...prev, categoryId: String(c.id) }) })
+							navigate({
+								search: (prev) => ({ ...prev, categoryId: String(c.id) }),
+							})
 						}
 						className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
 							categoryId === String(c.id) ?

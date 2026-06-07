@@ -31,11 +31,11 @@ function LoginPage() {
 				</CardHeader>
 				<CardContent>
 					<form onSubmit={handleSubmit} className="space-y-4">
-						{error && (
-							<p className="text-sm text-red-600">{error}</p>
-						)}
+						{error && <p className="text-sm text-red-600">{error}</p>}
 						<div className="space-y-2">
-							<label htmlFor="email" className="text-sm font-medium">Email</label>
+							<label htmlFor="email" className="text-sm font-medium">
+								Email
+							</label>
 							<Input
 								id="email"
 								type="email"
@@ -46,7 +46,9 @@ function LoginPage() {
 							/>
 						</div>
 						<div className="space-y-2">
-							<label htmlFor="password" className="text-sm font-medium">Password</label>
+							<label htmlFor="password" className="text-sm font-medium">
+								Password
+							</label>
 							<Input
 								id="password"
 								type="password"

@@ -38,7 +38,9 @@ function CheckoutPage() {
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
-		const result = await submitOrderMutation.mutateAsync(user!.address || "No address provided");
+		const result = await submitOrderMutation.mutateAsync(
+			user!.address || "No address provided",
+		);
 		clear();
 		navigate({
 			to: "/receipt",
@@ -61,7 +63,9 @@ function CheckoutPage() {
 						<CardContent>
 							<p className="text-sm text-neutral-500">Delivering to</p>
 							<p className="font-medium mt-1">{user.name}</p>
-							<p className="text-neutral-700">{user.address || "No address on file"}</p>
+							<p className="text-neutral-700">
+								{user.address || "No address on file"}
+							</p>
 						</CardContent>
 					</Card>
 					<Card>
@@ -81,11 +85,7 @@ function CheckoutPage() {
 									<label htmlFor="cardName" className="text-sm font-medium">
 										Name on card
 									</label>
-									<Input
-										id="cardName"
-										defaultValue={user.name}
-										required
-									/>
+									<Input id="cardName" defaultValue={user.name} required />
 								</div>
 								<div className="space-y-2">
 									<label htmlFor="cardNumber" className="text-sm font-medium">
@@ -102,21 +102,13 @@ function CheckoutPage() {
 										<label htmlFor="expiry" className="text-sm font-medium">
 											Expiry
 										</label>
-										<Input
-											id="expiry"
-											placeholder="MM/YY"
-											required
-										/>
+										<Input id="expiry" placeholder="MM/YY" required />
 									</div>
 									<div className="space-y-2">
 										<label htmlFor="cvc" className="text-sm font-medium">
 											CVC
 										</label>
-										<Input
-											id="cvc"
-											placeholder="123"
-											required
-										/>
+										<Input id="cvc" placeholder="123" required />
 									</div>
 								</div>
 							</form>

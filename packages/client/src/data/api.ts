@@ -1,4 +1,14 @@
-import type { Book, CartSummary, Category, Order, Receipt } from "@bookstore/shared";
+import type {
+	Book,
+	CartSummary,
+	Category,
+	DailySale,
+	InventoryItem,
+	Order,
+	Receipt,
+	SalesReport,
+	Shipment,
+} from "@bookstore/shared";
 
 const API_BASE = "/api";
 
@@ -35,22 +45,40 @@ async function apiRequest<T>(path: string, opts?: RequestInit): Promise<T> {
 export const api = {
 	auth: {
 		me() {
-			return apiRequest<{ id: number; name: string; email: string; role: string; address: string }>("/auth/me");
+			return apiRequest<{
+				id: number;
+				name: string;
+				email: string;
+				role: string;
+				address: string;
+			}>("/auth/me");
 		},
 		register(name: string, email: string, password: string, address: string) {
-			return apiRequest<{ id: number; name: string; email: string; role: string }>("/auth/register", {
+			return apiRequest<{
+				id: number;
+				name: string;
+				email: string;
+				role: string;
+			}>("/auth/register", {
 				method: "POST",
 				body: JSON.stringify({ name, email, password, address }),
 			});
 		},
 		login(email: string, password: string) {
-			return apiRequest<{ id: number; name: string; email: string; role: string }>("/auth/login", {
+			return apiRequest<{
+				id: number;
+				name: string;
+				email: string;
+				role: string;
+			}>("/auth/login", {
 				method: "POST",
 				body: JSON.stringify({ email, password }),
 			});
 		},
 		logout() {
-			return rawRequest<{ success: boolean }>("/auth/logout", { method: "POST" });
+			return rawRequest<{ success: boolean }>("/auth/logout", {
+				method: "POST",
+			});
 		},
 	},
 
@@ -116,13 +144,30 @@ export const api = {
 	},
 
 	admin: {
-		addBook(data: { title: string; author: string; price: number; description: string; categoryId: number; stock: number }) {
+		addBook(data: {
+			title: string;
+			author: string;
+			price: number;
+			description: string;
+			categoryId: number;
+			stock: number;
+		}) {
 			return apiRequest<Book>("/admin/books", {
 				method: "POST",
 				body: JSON.stringify(data),
 			});
 		},
-		updateBook(id: number, data: Partial<{ title: string; author: string; price: number; description: string; categoryId: number; stock: number }>) {
+		updateBook(
+			id: number,
+			data: Partial<{
+				title: string;
+				author: string;
+				price: number;
+				description: string;
+				categoryId: number;
+				stock: number;
+			}>,
+		) {
 			return apiRequest<void>(`/admin/books/${id}`, {
 				method: "PUT",
 				body: JSON.stringify(data),
@@ -138,7 +183,7 @@ export const api = {
 			});
 		},
 		listInventory() {
-			return rawRequest<(Book & { stock: number })[]>("/admin/inventory");
+			return rawRequest<InventoryItem[]>("/admin/inventory");
 		},
 		updateStock(bookId: number, qty: number) {
 			return apiRequest<void>(`/admin/inventory/${bookId}`, {
@@ -148,6 +193,9 @@ export const api = {
 		},
 		listOrders() {
 			return rawRequest<Order[]>("/admin/orders");
+		},
+		listPaidOrders() {
+			return rawRequest<Order[]>("/admin/orders/paid");
 		},
 		updateOrderStatus(orderId: number, status: string) {
 			return apiRequest<void>(`/admin/orders/${orderId}/status`, {
@@ -160,7 +208,33 @@ export const api = {
 			if (from) params.set("from", from);
 			if (to) params.set("to", to);
 			const qs = params.toString();
-			return rawRequest<unknown>(`/admin/sales-report${qs ? `?${qs}` : ""}`);
+			return rawRequest<SalesReport>(
+				`/admin/sales-report${qs ? `?${qs}` : ""}`,
+			);
+		},
+		salesReportDaily(from?: string, to?: string) {
+			const params = new URLSearchParams();
+			if (from) params.set("from", from);
+			if (to) params.set("to", to);
+			const qs = params.toString();
+			return rawRequest<DailySale[]>(
+				`/admin/sales-report/daily${qs ? `?${qs}` : ""}`,
+			);
+		},
+		listShipments() {
+			return rawRequest<Shipment[]>("/admin/shipments");
+		},
+		createShipment(orderId: number) {
+			return apiRequest<void>("/admin/shipments", {
+				method: "POST",
+				body: JSON.stringify({ orderId }),
+			});
+		},
+		updateShipmentStatus(id: number, status: string) {
+			return apiRequest<void>(`/admin/shipments/${id}/status`, {
+				method: "PUT",
+				body: JSON.stringify({ status }),
+			});
 		},
 	},
 

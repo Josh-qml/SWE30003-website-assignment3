@@ -59,24 +59,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
 	const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
 	const addItem = useCallback(
-		async (bookId: number) => { await addMutation.mutateAsync(bookId); },
+		async (bookId: number) => {
+			await addMutation.mutateAsync(bookId);
+		},
 		[addMutation],
 	);
 
 	const removeItem = useCallback(
-		async (bookId: number) => { await removeMutation.mutateAsync(bookId); },
+		async (bookId: number) => {
+			await removeMutation.mutateAsync(bookId);
+		},
 		[removeMutation],
 	);
 
 	const updateQuantity = useCallback(
-		async (bookId: number, quantity: number) => { await updateMutation.mutateAsync({ bookId, quantity }); },
+		async (bookId: number, quantity: number) => {
+			await updateMutation.mutateAsync({ bookId, quantity });
+		},
 		[updateMutation],
 	);
 
-	const clear = useCallback(
-		async () => { await clearMutation.mutateAsync(); },
-		[clearMutation],
-	);
+	const clear = useCallback(async () => {
+		await clearMutation.mutateAsync();
+	}, [clearMutation]);
 
 	const value: CartContextValue = {
 		items,

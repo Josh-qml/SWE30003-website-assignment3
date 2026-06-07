@@ -42,7 +42,9 @@ function ReceiptPage() {
 		return (
 			<div className="text-center py-20">
 				<h2 className="text-xl font-semibold">Could not load receipt</h2>
-				<p className="text-neutral-500 mt-1">{error?.message ?? "Unknown error"}</p>
+				<p className="text-neutral-500 mt-1">
+					{error?.message ?? "Unknown error"}
+				</p>
 				<Link
 					to="/"
 					className="text-sm text-neutral-500 hover:underline mt-2 block"
@@ -53,7 +55,23 @@ function ReceiptPage() {
 		);
 	}
 
-	const data = (receipt as { data: { receiptNumber: string; customerName: string; customerEmail: string; items: { title: string; author: string; quantity: number; price: number; lineTotal: number }[]; total: number } }).data;
+	const data = (
+		receipt as {
+			data: {
+				receiptNumber: string;
+				customerName: string;
+				customerEmail: string;
+				items: {
+					title: string;
+					author: string;
+					quantity: number;
+					price: number;
+					lineTotal: number;
+				}[];
+				total: number;
+			};
+		}
+	).data;
 
 	return (
 		<div className="max-w-lg mx-auto">
