@@ -10,7 +10,7 @@ import orderRoutes from "./routes/orders.js";
 import adminRoutes from "./routes/admin.js";
 import shipmentRoutes from "./routes/shipments.js";
 import { dbReady } from "./db/index.js";
-import { DB_PATH, STATIC_ROOT } from "./paths.js";
+import { DB_PATH, STATIC_ROOT, isDev } from "./paths.js";
 
 async function main() {
 	await dbReady;
@@ -34,24 +34,26 @@ async function main() {
 	app.route("/api/admin", adminRoutes);
 	app.route("/api/shipments", shipmentRoutes);
 
-	app.use(
-		"/assets/*",
-		serveStatic({
-			root: STATIC_ROOT,
-			onFound(_, c) {
-				c.header("Cache-Control", "immutable, max-age=31536000");
-			},
-		}),
-	);
-	app.use("/assets/*", async (c) => c.notFound());
+	if (!isDev) {
+		app.use(
+			"/assets/*",
+			serveStatic({
+				root: STATIC_ROOT,
+				onFound(_, c) {
+					c.header("Cache-Control", "immutable, max-age=31536000");
+				},
+			}),
+		);
+		app.use("/assets/*", async (c) => c.notFound());
 
-	app.use(
-		"/*",
-		serveStatic({
-			root: STATIC_ROOT,
-		}),
-	);
-	app.get("*", serveStatic({ root: STATIC_ROOT, path: "index.html" }));
+		app.use(
+			"/*",
+			serveStatic({
+				root: STATIC_ROOT,
+			}),
+		);
+		app.get("*", serveStatic({ root: STATIC_ROOT, path: "index.html" }));
+	}
 
 	const port = Number(process.env.PORT) || 3001;
 	console.log(`Server running on http://localhost:${port}`);
