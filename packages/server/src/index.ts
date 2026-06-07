@@ -9,11 +9,8 @@ import cartRoutes from "./routes/cart.js";
 import orderRoutes from "./routes/orders.js";
 import adminRoutes from "./routes/admin.js";
 import shipmentRoutes from "./routes/shipments.js";
-
-import { DB_PATH, dbReady } from "./db/index.js";
-
-const isProd = existsSync("./dist/public/index.html");
-const staticRoot = isProd ? "./dist/public" : "./public";
+import { dbReady } from "./db/index.js";
+import { DB_PATH, STATIC_ROOT } from "./paths.js";
 
 async function main() {
 	await dbReady;
@@ -40,7 +37,7 @@ async function main() {
 	app.use(
 		"/assets/*",
 		serveStatic({
-			root: staticRoot,
+			root: STATIC_ROOT,
 			onFound(_, c) {
 				c.header("Cache-Control", "immutable, max-age=31536000");
 			},
@@ -51,10 +48,10 @@ async function main() {
 	app.use(
 		"/*",
 		serveStatic({
-			root: staticRoot,
+			root: STATIC_ROOT,
 		}),
 	);
-	app.get("*", serveStatic({ root: staticRoot, path: "index.html" }));
+	app.get("*", serveStatic({ root: STATIC_ROOT, path: "index.html" }));
 
 	const port = Number(process.env.PORT) || 3001;
 	console.log(`Server running on http://localhost:${port}`);

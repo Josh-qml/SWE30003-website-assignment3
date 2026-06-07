@@ -3,25 +3,15 @@ import { drizzle } from "drizzle-orm/sql-js";
 import { migrate } from "drizzle-orm/sql-js/migrator";
 import * as schema from "./schema";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-
-declare const __dirname: string;
-
-const __dir = typeof __dirname !== "undefined" ? __dirname : dirname(fileURLToPath(import.meta.url));
-const WASM_PATH = join(__dir, "sql-wasm.wasm");
-const isBuilt = existsSync(WASM_PATH);
-
-const rootDir = isBuilt ? join(__dir, "..") : process.cwd();
-export const DB_PATH = join(rootDir, "data.db");
-const MIGRATIONS_PATH = join(rootDir, "drizzle");
+import { dirname } from "node:path";
+import { DB_PATH, MIGRATIONS_PATH, WASM_PATH, isDev } from "../paths.js";
 
 let SQL: Awaited<ReturnType<typeof initSqlJs>>;
 let sqlite: Database;
 export let db: ReturnType<typeof drizzle>;
 
 export const dbReady = initSqlJs({
-	locateFile: isBuilt ? () => WASM_PATH : undefined,
+	locateFile: isDev ? undefined : () => WASM_PATH,
 }).then((result) => {
 	SQL = result;
 	sqlite = loadDb(SQL);
