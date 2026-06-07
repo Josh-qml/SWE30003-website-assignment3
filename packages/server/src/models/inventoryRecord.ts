@@ -1,7 +1,7 @@
-import { db, saveDb } from "../db";
-import { books } from "../db/schema";
+import { db, saveDb } from "../db/index.js";
+import { books, categories } from "../db/schema";
 import { eq } from "drizzle-orm";
-import { Book } from "./book";
+import { Book } from "./book.js";
 
 export interface Inventory{
     bookId: number;
@@ -9,13 +9,23 @@ export interface Inventory{
     author: string;
     price: number;
     categoryId: number | null;
+    categoryName: string | null;
     stock: number;
 }
 
 export class InventoryRecord{
     static listAll(): Book[]{
         return db
-            .select()
+            .select({
+                id: books.id,
+                title: books.title,
+                author: books.author,
+                price: books.price,
+                description: books.description,
+                categoryId: books.categoryId,
+                categoryName: categories.name,
+                stock: books.stock,
+            })
             .from(books)
             .all()
             .map(row => new Book(row));
@@ -24,8 +34,12 @@ export class InventoryRecord{
 
     static inStock(bookId: number): boolean{
         const book = Book.findById(bookId);
-
         return book? book.isAvailable() : false;
+    }
+
+    static hasStock(bookId: number, quantity: number): boolean{
+        const book = Book.findById(bookId);
+        return book? book.stock >= quantity : false;
     }
 
     static getStock(bookId: number){
@@ -56,5 +70,24 @@ export class InventoryRecord{
         db.update(books).set({stock: book.stock - amount}).where(eq(books.id, bookId)).run();
         saveDb();
         return {success: true};
+    }
+
+    static releaseStock(bookId: number, amount: number){
+        if (!Number.isInteger(amount) || amount < 1){
+            return {success: false, error: "Invalid amount"}
+        }
+
+        const book = Book.findById(bookId);
+
+        if (!book){
+            return {success: false, error: "Book not found."}
+        }
+
+        db.update(books).set({stock: book.stock + amount}).where(eq(books.id, bookId)).run();
+
+        saveDb();
+
+        return {success: true};
+
     }
 }

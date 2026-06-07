@@ -36,16 +36,22 @@ export const orders = sqliteTable("orders", {
   customerId: integer("customer_id").notNull(),
   status: text("status").notNull().default("pending"),
   total: real("total").notNull(),
-  address: text("shipping_address").notNull(),
+  address: text("address").notNull(),
   createdAt: text("created_at").notNull(),
 });
 
 export const orderItems = sqliteTable("order_items", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  orderId: integer("name").notNull(),
-  bookId: integer("author").notNull(),
-  title: text("price").notNull(),
-  author: text("description").notNull(),
+  orderId: integer("orderId").notNull(),
+  bookId: integer("bookId").notNull(),
+  title: text("title").notNull(),
+  author: text("author").notNull(),
   price: real("price_at_purchase").notNull(),
   quantity: integer("quantity").notNull(),
+});
+
+export const shipments = sqliteTable("shipments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  orderId: integer("orderId").notNull(),
+  status: text("status", {enum: ["processing", "dispatched", "delivered", "failed"]}).notNull().default("processing"),
 });

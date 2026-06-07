@@ -36,11 +36,11 @@ export class Admin extends User{
     }
 
     viewAllOrders(){
-        return Order.viewAllOrder();
+        return Order.viewAllOrders();
     }
 
     viewAllPaidOrder(){
-        return Order.viewAllOrder().filter((o) => o.status === "paid")
+        return Order.viewAllOrders().filter((o) => o.status === "paid")
     }
 
     updateOrderStatus(orderId: number, status: "pending" | "paid" | "cancelled"){
