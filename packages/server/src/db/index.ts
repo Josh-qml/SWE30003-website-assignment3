@@ -7,11 +7,16 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DB_PATH = join(__dirname, "..", "data.db");
-const MIGRATIONS_PATH = join(__dirname, "..", "drizzle");
 const WASM_PATH = join(__dirname, "sql-wasm.wasm");
+const isBuilt = existsSync(WASM_PATH);
 
-const SQL = await initSqlJs({ locateFile: () => WASM_PATH });
+const rootDir = isBuilt ? join(__dirname, "..") : process.cwd();
+const DB_PATH = join(rootDir, "data.db");
+const MIGRATIONS_PATH = join(rootDir, "drizzle");
+
+const SQL = await initSqlJs({
+	locateFile: isBuilt ? () => WASM_PATH : undefined,
+});
 
 function loadDb() {
 	if (existsSync(DB_PATH)) {
