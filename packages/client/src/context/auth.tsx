@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			api.auth.login(email, password),
 		onSuccess: (data) => {
 			setUser(data as AuthUser);
-			queryClient.invalidateQueries({ queryKey: ["cart"] });
+			queryClient.invalidateQueries();
 		},
 	});
 
@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		}) => api.auth.register(name, email, password, address),
 		onSuccess: (data) => {
 			setUser(data as AuthUser);
-			queryClient.invalidateQueries({ queryKey: ["cart"] });
+			queryClient.invalidateQueries();
 		},
 	});
 
