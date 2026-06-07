@@ -13,7 +13,7 @@ await build({
 	outExtension: { ".js": ".cjs" },
 	bundle: true,
 	platform: "node",
-	target: "node12",
+	target: "node20",
 	format: "cjs",
 	logOverride: { "empty-import-meta": "silent" },
 	plugins: [
