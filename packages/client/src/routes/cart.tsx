@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/context/cart";
 import { useAuth } from "@/context/auth";
+import { BookCover } from "@/components/book-cover";
 import { formatPrice } from "@/lib/utils";
 
 function CartPage() {
@@ -44,6 +45,12 @@ function CartPage() {
 					{items.map((item) => (
 						<Card key={item.bookId}>
 							<CardContent className="flex gap-4 p-4">
+								<BookCover
+									isbn={item.isbn}
+									alt={item.title}
+									size="S"
+									className="w-16 h-24 rounded shrink-0"
+								/>
 								<div className="flex-1 min-w-0">
 									<Link
 										to="/books/$id"

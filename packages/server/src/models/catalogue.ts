@@ -10,6 +10,7 @@ export interface NewBook{
     description: string;
     categoryId: number;
     stock: number;
+    isbn?: string;
 }
 
 export class Catalogue{
@@ -26,6 +27,7 @@ export class Catalogue{
                 description: books.description,
                 categoryId: books.categoryId,
                 stock: books.stock,
+                isbn: books.isbn,
             })
             .from(books)
             .leftJoin(categories, eq(books.categoryId, categories.id))
@@ -71,6 +73,7 @@ export class Catalogue{
                 description: data.description?.trim() ?? "",
                 categoryId: data.categoryId,
                 stock: data.stock,
+                isbn: data.isbn ?? null,
             })
             .returning()
             .get();

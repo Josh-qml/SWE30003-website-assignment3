@@ -13,6 +13,7 @@ export interface CartItemRecord{
     price: number;
     quantity: number;
     stock: number;
+    isbn: string | null;
 }
 
 export interface CartSummary{
@@ -33,6 +34,7 @@ export class ShoppingCart{
                 author: books.author,
                 price: books.price,
                 stock: books.stock,
+                isbn: books.isbn,
             })
             .from(cartItems)
             .innerJoin(books, eq(cartItems.bookId, books.id))

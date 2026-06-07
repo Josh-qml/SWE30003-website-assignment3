@@ -10,6 +10,7 @@ export interface BookRecord{
     description: string | null;
     categoryId: number | null;
     stock: number;
+    isbn: string | null;
 }
 
 export class Book{
@@ -20,6 +21,7 @@ export class Book{
     readonly description: string | null;
     readonly categoryId: number | null;
     readonly stock: number;
+    readonly isbn: string | null;
 
     constructor(record: BookRecord){
         this.id = record.id;
@@ -29,6 +31,7 @@ export class Book{
         this.description = record.description
         this.categoryId = record.categoryId
         this.stock = record.stock
+        this.isbn = record.isbn
     }
 
     static findById(id: number){
@@ -42,6 +45,7 @@ export class Book{
                 categoryId: books.categoryId,
                 categoryName: categories.name,
                 stock: books.stock,
+                isbn: books.isbn,
             })
             .from(books)
             .leftJoin(categories, eq(books.categoryId, categories.id))
@@ -63,6 +67,7 @@ export class Book{
             description: this.description,
             categoryId: this.categoryId,
             stock: this.stock,
+            isbn: this.isbn,
             }
         }
 }

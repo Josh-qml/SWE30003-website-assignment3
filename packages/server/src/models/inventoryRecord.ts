@@ -25,6 +25,7 @@ export class InventoryRecord{
                 categoryId: books.categoryId,
                 categoryName: categories.name,
                 stock: books.stock,
+                isbn: books.isbn,
             })
             .from(books)
             .leftJoin(categories, eq(books.categoryId, categories.id))

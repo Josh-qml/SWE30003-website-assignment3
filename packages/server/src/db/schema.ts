@@ -12,7 +12,8 @@ export const books = sqliteTable("books", {
   price: real("price").notNull(),
   description: text("description").notNull().default(""),
   categoryId: integer("category_id"),
-  stock: integer("stock").notNull().default(0)
+  stock: integer("stock").notNull().default(0),
+  isbn: text("isbn"),
 });
 
 export const users = sqliteTable("users", {

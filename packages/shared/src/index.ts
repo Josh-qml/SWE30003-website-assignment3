@@ -33,6 +33,7 @@ export const BookSchema = z.object({
 	description: z.string().nullable(),
 	categoryId: z.number().nullable(),
 	stock: z.number(),
+	isbn: z.string().nullable(),
 });
 
 export type Book = z.infer<typeof BookSchema>;
@@ -52,6 +53,7 @@ export const CartItemSchema = z.object({
 	price: z.number(),
 	quantity: z.number(),
 	stock: z.number(),
+	isbn: z.string().nullable(),
 });
 
 export type CartItem = z.infer<typeof CartItemSchema>;

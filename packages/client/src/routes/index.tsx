@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { useBooks, useCategories } from "@/data/queries";
+import { BookCover } from "@/components/book-cover";
 import { formatPrice } from "@/lib/utils";
 
 const defaultValues = {
@@ -107,6 +108,12 @@ function CatalogPage() {
 				{filtered.map((book) => (
 					<Link key={book.id} to="/books/$id" params={{ id: String(book.id) }}>
 						<Card className="overflow-hidden flex flex-col cursor-pointer transition-shadow hover:shadow-lg">
+							<BookCover
+								isbn={book.isbn}
+								alt={book.title}
+								size="M"
+								className="w-full aspect-2/3"
+							/>
 							<CardContent className="flex-1 pt-4">
 								<Badge variant="secondary" className="mb-2">
 									Book
