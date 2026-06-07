@@ -11,7 +11,7 @@ const WASM_PATH = join(__dirname, "sql-wasm.wasm");
 const isBuilt = existsSync(WASM_PATH);
 
 const rootDir = isBuilt ? join(__dirname, "..") : process.cwd();
-const DB_PATH = join(rootDir, "data.db");
+export const DB_PATH = join(rootDir, "data.db");
 const MIGRATIONS_PATH = join(rootDir, "drizzle");
 
 const SQL = await initSqlJs({

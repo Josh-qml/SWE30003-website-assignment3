@@ -478,7 +478,7 @@ const ADMIN_USER = {
 	email: "admin@bookstore.com",
 	passwordHash: "admin123",
 	role: "admin" as const,
-	address: "123 Admin St, Springfield, IL 62701",
+	address: "1 Havelock St, Maryborough VIC 3465",
 };
 
 const CUSTOMER_USERS = [
@@ -487,42 +487,35 @@ const CUSTOMER_USERS = [
 		email: "alice@example.com",
 		passwordHash: "password1",
 		role: "customer" as const,
-		address: "456 Oak Ave, Portland, OR 97201",
+		address: "222 Brunswick St, Fitzroy VIC 3065",
 	},
 	{
 		name: "Bob Smith",
 		email: "bob@example.com",
 		passwordHash: "password2",
 		role: "customer" as const,
-		address: "789 Elm St, Austin, TX 78701",
+		address: "12 Kilvington Dr, Emerald VIC 3782",
 	},
 	{
 		name: "Carol Davis",
 		email: "carol@example.com",
 		passwordHash: "password3",
 		role: "customer" as const,
-		address: "321 Pine Rd, Denver, CO 80201",
+		address: "374 Belgrave-Gembrook Rd, Emerald VIC 3782",
 	},
 	{
 		name: "Dan Wilson",
 		email: "dan@example.com",
 		passwordHash: "password4",
 		role: "customer" as const,
-		address: "654 Maple Dr, Seattle, WA 98101",
+		address: "180 Flinders Ln, Melbourne VIC 3000",
 	},
 	{
 		name: "Eve Martinez",
 		email: "eve@example.com",
 		passwordHash: "password5",
 		role: "customer" as const,
-		address: "987 Cedar Ln, Miami, FL 33101",
-	},
-	{
-		name: "Eamon Heffernan",
-		email: "dev@example.com",
-		passwordHash: "testPassword",
-		role: "admin" as const,
-		address: "123 Dev Lane, Dublin, IE",
+		address: "21 Bond St, Melbourne VIC 3000",
 	},
 ];
 
@@ -654,4 +647,4 @@ function seed() {
 	console.log(`  15 sample orders`);
 }
 
-seed();
+export { seed };

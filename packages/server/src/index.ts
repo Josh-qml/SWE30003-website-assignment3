@@ -10,8 +10,16 @@ import orderRoutes from "./routes/orders.js";
 import adminRoutes from "./routes/admin.js";
 import shipmentRoutes from "./routes/shipments.js";
 
+import { DB_PATH } from "./db/index.js";
+
 const isProd = existsSync("./dist/public/index.html");
 const staticRoot = isProd ? "./dist/public" : "./public";
+
+if (!existsSync(DB_PATH)) {
+	console.log("No database found, seeding...");
+	const { seed } = await import("./seed.js");
+	seed();
+}
 
 const app = new Hono();
 
