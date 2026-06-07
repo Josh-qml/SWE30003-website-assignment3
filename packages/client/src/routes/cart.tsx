@@ -15,8 +15,12 @@ import { BookCover } from "@/components/book-cover";
 import { formatPrice } from "@/lib/utils";
 
 function CartPage() {
-	const { user } = useAuth();
+	const { user, isCheckingSession } = useAuth();
 	const { items, total, removeItem, updateQuantity, itemCount } = useCart();
+
+	if (isCheckingSession) {
+		return <div className="text-center py-20 text-neutral-500">Loading...</div>;
+	}
 
 	if (!user) {
 		return <Navigate to="/login" />;

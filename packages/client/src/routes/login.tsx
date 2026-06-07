@@ -61,11 +61,11 @@ function LoginPage() {
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="you@example.com"
 									/>
-									{field.state.meta.errors.map((error, i) => (
-										<p key={i} className="text-sm text-red-600">
-											{error?.message}
+									{field.state.meta.errors[0] && (
+										<p className="text-sm text-red-600">
+											{field.state.meta.errors[0]?.message}
 										</p>
-									))}
+									)}
 								</div>
 							)}
 						</form.Field>
@@ -83,11 +83,11 @@ function LoginPage() {
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="Your password"
 									/>
-									{field.state.meta.errors.map((error, i) => (
-										<p key={i} className="text-sm text-red-600">
-											{error?.message}
+									{field.state.meta.errors[0] && (
+										<p className="text-sm text-red-600">
+											{field.state.meta.errors[0]?.message}
 										</p>
-									))}
+									)}
 								</div>
 							)}
 						</form.Field>

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Navigate } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
-import { BookOpen, MapPin } from "lucide-react";
+import { BookOpen, CreditCard, MapPin } from "lucide-react";
 import {
 	Card,
 	CardContent,
@@ -18,10 +18,14 @@ import { formatPrice } from "@/lib/utils";
 import { checkoutSchema } from "@/lib/validations";
 
 function CheckoutPage() {
-	const { user } = useAuth();
+	const { user, isCheckingSession } = useAuth();
 	const { items, total, itemCount, clear } = useCart();
 	const submitOrderMutation = useSubmitOrder();
 	const navigate = useNavigate();
+
+	if (isCheckingSession) {
+		return <div className="text-center py-20 text-neutral-500">Loading...</div>;
+	}
 
 	if (!user) {
 		return <Navigate to="/login" />;
@@ -68,19 +72,21 @@ function CheckoutPage() {
 							</CardTitle>
 						</CardHeader>
 						<CardContent>
+							<p className="text-sm text-neutral-500">Delivering to</p>
+							<p className="font-medium mt-1">{user.name}</p>
 							<form
 								id="checkout-form"
 								onSubmit={(e) => {
 									e.preventDefault();
 									form.handleSubmit();
 								}}
-								className="space-y-4"
+								className="space-y-4 mt-3"
 							>
 								<form.Field name="address">
 									{(field) => (
 										<div className="space-y-2">
 											<label htmlFor="address" className="text-sm font-medium">
-												Delivery address
+												Address
 											</label>
 											<Input
 												id="address"
@@ -89,15 +95,55 @@ function CheckoutPage() {
 												onChange={(e) => field.handleChange(e.target.value)}
 												placeholder="123 Main St, City, State"
 											/>
-											{field.state.meta.errors.map((error, i) => (
-												<p key={i} className="text-sm text-red-600">
-													{error?.message}
+											{field.state.meta.errors[0] && (
+												<p className="text-sm text-red-600">
+													{field.state.meta.errors[0]?.message}
 												</p>
-											))}
+											)}
 										</div>
 									)}
 								</form.Field>
 							</form>
+						</CardContent>
+					</Card>
+					<Card>
+						<CardHeader>
+							<CardTitle className="flex items-center gap-2">
+								<CreditCard className="h-5 w-5" />
+								Payment Details
+							</CardTitle>
+						</CardHeader>
+						<CardContent className="space-y-4">
+							<div className="space-y-2">
+								<label htmlFor="cardName" className="text-sm font-medium">
+									Name on card
+								</label>
+								<Input id="cardName" defaultValue={user.name} required />
+							</div>
+							<div className="space-y-2">
+								<label htmlFor="cardNumber" className="text-sm font-medium">
+									Card number
+								</label>
+								<Input
+									id="cardNumber"
+									placeholder="1234 5678 9012 3456"
+									required
+								/>
+							</div>
+							<div className="grid grid-cols-2 gap-4">
+								<div className="space-y-2">
+									<label htmlFor="expiry" className="text-sm font-medium">
+										Expiry
+									</label>
+									<Input id="expiry" placeholder="MM/YY" required />
+								</div>
+								<div className="space-y-2">
+									<label htmlFor="cvc" className="text-sm font-medium">
+										CVC
+									</label>
+									<Input id="cvc" placeholder="123" required />
+								</div>
+							</div>
 						</CardContent>
 					</Card>
 				</div>

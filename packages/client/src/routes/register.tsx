@@ -65,11 +65,11 @@ function RegisterPage() {
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="Your name"
 									/>
-									{field.state.meta.errors.map((error, i) => (
-										<p key={i} className="text-sm text-red-600">
-											{error?.message}
+									{field.state.meta.errors[0] && (
+										<p className="text-sm text-red-600">
+											{field.state.meta.errors[0]?.message}
 										</p>
-									))}
+									)}
 								</div>
 							)}
 						</form.Field>
@@ -87,11 +87,11 @@ function RegisterPage() {
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="you@example.com"
 									/>
-									{field.state.meta.errors.map((error, i) => (
-										<p key={i} className="text-sm text-red-600">
-											{error?.message}
+									{field.state.meta.errors[0] && (
+										<p className="text-sm text-red-600">
+											{field.state.meta.errors[0]?.message}
 										</p>
-									))}
+									)}
 								</div>
 							)}
 						</form.Field>
@@ -109,11 +109,11 @@ function RegisterPage() {
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="Min 8 characters"
 									/>
-									{field.state.meta.errors.map((error, i) => (
-										<p key={i} className="text-sm text-red-600">
-											{error?.message}
+									{field.state.meta.errors[0] && (
+										<p className="text-sm text-red-600">
+											{field.state.meta.errors[0]?.message}
 										</p>
-									))}
+									)}
 								</div>
 							)}
 						</form.Field>
@@ -134,11 +134,11 @@ function RegisterPage() {
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="Re-enter your password"
 									/>
-									{field.state.meta.errors.map((error, i) => (
-										<p key={i} className="text-sm text-red-600">
-											{error?.message}
+									{field.state.meta.errors[0] && (
+										<p className="text-sm text-red-600">
+											{field.state.meta.errors[0]?.message}
 										</p>
-									))}
+									)}
 								</div>
 							)}
 						</form.Field>
@@ -155,11 +155,11 @@ function RegisterPage() {
 										onChange={(e) => field.handleChange(e.target.value)}
 										placeholder="123 Main St, City, State"
 									/>
-									{field.state.meta.errors.map((error, i) => (
-										<p key={i} className="text-sm text-red-600">
-											{error?.message}
+									{field.state.meta.errors[0] && (
+										<p className="text-sm text-red-600">
+											{field.state.meta.errors[0]?.message}
 										</p>
-									))}
+									)}
 								</div>
 							)}
 						</form.Field>

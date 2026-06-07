@@ -8,9 +8,13 @@ import { useAuth } from "@/context/auth";
 import { formatPrice } from "@/lib/utils";
 
 function ReceiptPage() {
-	const { user } = useAuth();
+	const { user, isCheckingSession } = useAuth();
 	const { orderId } = Route.useSearch();
 	const { data: receipt, isLoading, error } = useReceipt(Number(orderId));
+
+	if (isCheckingSession) {
+		return <div className="text-center py-20 text-neutral-500">Loading...</div>;
+	}
 
 	if (!user) {
 		return <Navigate to="/login" />;
