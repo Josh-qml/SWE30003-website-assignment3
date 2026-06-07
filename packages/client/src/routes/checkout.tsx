@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate, Navigate } from "@tanstack/react-router";
-import { BookOpen, CreditCard, MapPin } from "lucide-react";
+import { useForm } from "@tanstack/react-form";
+import { BookOpen, MapPin } from "lucide-react";
 import {
 	Card,
 	CardContent,
@@ -14,6 +15,7 @@ import { useCart } from "@/context/cart";
 import { useAuth } from "@/context/auth";
 import { useSubmitOrder } from "@/data/queries";
 import { formatPrice } from "@/lib/utils";
+import { checkoutSchema } from "@/lib/validations";
 
 function CheckoutPage() {
 	const { user } = useAuth();
@@ -36,17 +38,22 @@ function CheckoutPage() {
 		);
 	}
 
-	async function handleSubmit(e: React.FormEvent) {
-		e.preventDefault();
-		const result = await submitOrderMutation.mutateAsync(
-			user!.address || "No address provided",
-		);
-		clear();
-		navigate({
-			to: "/receipt",
-			search: { orderId: String(result.id) },
-		});
-	}
+	const form = useForm({
+		defaultValues: {
+			address: user.address || "",
+		},
+		validators: {
+			onChange: checkoutSchema,
+		},
+		onSubmit: async ({ value }) => {
+			const result = await submitOrderMutation.mutateAsync(value.address);
+			clear();
+			navigate({
+				to: "/receipt",
+				search: { orderId: String(result.id) },
+			});
+		},
+	});
 
 	return (
 		<div>
@@ -61,56 +68,35 @@ function CheckoutPage() {
 							</CardTitle>
 						</CardHeader>
 						<CardContent>
-							<p className="text-sm text-neutral-500">Delivering to</p>
-							<p className="font-medium mt-1">{user.name}</p>
-							<p className="text-neutral-700">
-								{user.address || "No address on file"}
-							</p>
-						</CardContent>
-					</Card>
-					<Card>
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								<CreditCard className="h-5 w-5" />
-								Payment Details
-							</CardTitle>
-						</CardHeader>
-						<CardContent>
 							<form
 								id="checkout-form"
-								onSubmit={handleSubmit}
+								onSubmit={(e) => {
+									e.preventDefault();
+									form.handleSubmit();
+								}}
 								className="space-y-4"
 							>
-								<div className="space-y-2">
-									<label htmlFor="cardName" className="text-sm font-medium">
-										Name on card
-									</label>
-									<Input id="cardName" defaultValue={user.name} required />
-								</div>
-								<div className="space-y-2">
-									<label htmlFor="cardNumber" className="text-sm font-medium">
-										Card number
-									</label>
-									<Input
-										id="cardNumber"
-										placeholder="1234 5678 9012 3456"
-										required
-									/>
-								</div>
-								<div className="grid grid-cols-2 gap-4">
-									<div className="space-y-2">
-										<label htmlFor="expiry" className="text-sm font-medium">
-											Expiry
-										</label>
-										<Input id="expiry" placeholder="MM/YY" required />
-									</div>
-									<div className="space-y-2">
-										<label htmlFor="cvc" className="text-sm font-medium">
-											CVC
-										</label>
-										<Input id="cvc" placeholder="123" required />
-									</div>
-								</div>
+								<form.Field name="address">
+									{(field) => (
+										<div className="space-y-2">
+											<label htmlFor="address" className="text-sm font-medium">
+												Delivery address
+											</label>
+											<Input
+												id="address"
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(e) => field.handleChange(e.target.value)}
+												placeholder="123 Main St, City, State"
+											/>
+											{field.state.meta.errors.map((error, i) => (
+												<p key={i} className="text-sm text-red-600">
+													{error?.message}
+												</p>
+											))}
+										</div>
+									)}
+								</form.Field>
 							</form>
 						</CardContent>
 					</Card>
